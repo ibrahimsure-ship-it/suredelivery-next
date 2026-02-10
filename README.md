@@ -2,6 +2,8 @@
 
 SureDelivery is a production‑ready MVP for a courier & errands platform built with **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS v4**, and **Supabase**.
 
+- **Build without env vars:** `npm run build` **succeeds** even when `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are not set (e.g. first deploy on Vercel before Supabase exists). Features that need Supabase (order form, tracking, admin) will show a friendly “not configured” message until you set the variables and redeploy.
+
 It includes:
 
 - **Public landing + order form** (`/`) – create new delivery requests.
@@ -193,19 +195,27 @@ No heavy extra libraries (no Prisma, no Stripe) – everything is kept simple an
 
 ## 5. Deploying to Vercel
 
-1. Push this repository to GitHub/GitLab/Bitbucket.
-2. Create a new project on Vercel and import this repo.
-3. In the Vercel project settings, configure environment variables:
+- The app **builds successfully** without Supabase env vars. On first deploy (before adding env vars), the site will load; the order form, tracking, and admin will show a “not configured” message.
+- Once you add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel and **redeploy**, those features will work.
 
+### Vercel setup checklist
+
+1. **Create a Supabase project** at [supabase.com](https://supabase.com) and note Project URL and anon key.
+2. **Run the SQL files** in the Supabase SQL editor: `supabase/schema.sql`, `supabase/functions.sql`, `supabase/policies.sql`.
+3. **Set Vercel env vars:** Project → Settings → Environment Variables. Add for **Production** (and **Preview** if you use it):
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+4. **Redeploy** (e.g. trigger a new deployment or push a commit). The build will succeed; after redeploy, order form, tracking, and admin will use Supabase.
 
-4. Deploy – Vercel will detect the Next.js 14 app and build it automatically.
-5. After deploy:
-   - Confirm `/` loads the SureDelivery landing page.
-   - Place a test order and verify:
-     - A record appears in `public.orders` in Supabase.
-     - The generated Order ID works on `/track`.
+### Deploy steps
+
+1. Push this repository to GitHub/GitLab/Bitbucket.
+2. Create a new project on Vercel and import this repo.
+3. (Optional for first deploy) In the Vercel project settings, add environment variables as above.
+4. Deploy – Vercel will detect the Next.js app and build it. The build does **not** require env vars.
+5. After adding Supabase env vars and redeploying:
+   - Confirm `/` loads the SureDelivery landing page and the order form is enabled.
+   - Place a test order and verify a record in `public.orders` and tracking on `/track`.
    - Log in as an admin on `/admin` and verify listing/updating/export/WhatsApp message generation.
 
 You now have a production‑ready SureDelivery MVP that can be iterated on (payments, rider app, webhooks, etc.) as needed.

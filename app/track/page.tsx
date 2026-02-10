@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { hasSupabase, supabase } from "@/lib/supabaseClient";
 
 interface TrackingResult {
   order_code: string;
@@ -24,8 +24,8 @@ export default function TrackPage() {
     setError(null);
     setResult(null);
 
-    if (!supabase) {
-      setError("Tracking is currently unavailable. Please try again later.");
+    if (!hasSupabase || !supabase) {
+      setError("Tracking is not available yet. Please try again later.");
       return;
     }
 
@@ -44,12 +44,12 @@ export default function TrackPage() {
       if (rpcError) {
         // eslint-disable-next-line no-console
         console.error(rpcError);
-        setError("We couldn't find that order. Please check the Order ID.");
+        setError("Unable to track right now. Please try again later.");
         return;
       }
 
       if (!data || data.length === 0) {
-        setError("No order found with that Order ID.");
+        setError("Order not found.");
         return;
       }
 
@@ -57,7 +57,7 @@ export default function TrackPage() {
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error(err);
-      setError("Something went wrong while fetching tracking details.");
+      setError("Unable to track right now. Please try again later.");
     } finally {
       setIsLoading(false);
     }
@@ -74,6 +74,15 @@ export default function TrackPage() {
           <span className="font-mono font-semibold">SD-ABC234</span>) to see the
           latest status and any notes from our team.
         </p>
+
+        {!hasSupabase && (
+          <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+            <p className="font-semibold">Tracking is not configured yet.</p>
+            <p className="mt-1">
+              Please try again later once the app is fully set up.
+            </p>
+          </div>
+        )}
 
         <form
           onSubmit={handleSubmit}
@@ -98,8 +107,8 @@ export default function TrackPage() {
           <div className="flex items-end">
             <button
               type="submit"
-              disabled={isLoading}
-              className="inline-flex w-full items-center justify-center rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white shadow-md shadow-emerald-500/40 transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-75 md:w-auto md:ml-2"
+              disabled={isLoading || !hasSupabase}
+              className="inline-flex w-full items-center justify-center rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white shadow-md shadow-emerald-500/40 transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-75 md:ml-2 md:w-auto"
             >
               {isLoading ? "Checking..." : "Track order"}
             </button>

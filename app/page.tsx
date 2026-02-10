@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { hasSupabase, supabase } from "@/lib/supabaseClient";
 
 type OrderStatus = "pending" | "quoted" | "in_transit" | "delivered" | "cancelled";
 
@@ -46,8 +46,8 @@ export default function Home() {
     setError(null);
     setSuccess(null);
 
-    if (!supabase) {
-      setError("Supabase is not configured. Please try again later.");
+    if (!hasSupabase || !supabase) {
+      setError("Service not configured yet. Please try again later.");
       return;
     }
 
@@ -283,6 +283,16 @@ export default function Home() {
             />
           </div>
 
+          {!hasSupabase && (
+            <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+              <p className="font-semibold">Service not configured yet.</p>
+              <p className="mt-1">
+                Please try again later. Delivery booking will be available once
+                the app is fully set up.
+              </p>
+            </div>
+          )}
+
           {error && (
             <p className="text-[11px] font-medium text-red-600">{error}</p>
           )}
@@ -312,7 +322,7 @@ export default function Home() {
 
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || !hasSupabase}
             className="mt-1 inline-flex w-full items-center justify-center rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white shadow-md shadow-emerald-500/40 transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-75"
           >
             {isSubmitting ? "Submitting..." : "Request quote & rider"}

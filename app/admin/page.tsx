@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/lib/supabaseClient";
+import { hasSupabase, supabase } from "@/lib/supabaseClient";
 
 type OrderStatus = "pending" | "quoted" | "in_transit" | "delivered" | "cancelled";
 
@@ -46,15 +46,16 @@ export default function AdminPage() {
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!supabase) {
+    if (!hasSupabase || !supabase) {
       setAuthLoading(false);
-      setAuthError(
-        "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY."
-      );
       return;
     }
 
     const init = async () => {
+      if (!supabase) {
+        setAuthLoading(false);
+        return;
+      }
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -111,8 +112,8 @@ export default function AdminPage() {
     e.preventDefault();
     setAuthError(null);
 
-    if (!supabase) {
-      setAuthError("Supabase is not configured.");
+    if (!hasSupabase || !supabase) {
+      setAuthError("Admin unavailable until Supabase is configured.");
       return;
     }
 
@@ -325,6 +326,24 @@ export default function AdminPage() {
     return (
       <div className="flex items-center justify-center py-16">
         <p className="text-sm text-slate-600">Loading admin dashboard...</p>
+      </div>
+    );
+  }
+
+  if (!hasSupabase || !supabase) {
+    return (
+      <div className="mx-auto max-w-md rounded-2xl border border-amber-200 bg-amber-50 p-6 shadow-md">
+        <h1 className="text-lg font-semibold text-primary">
+          Admin – SureDelivery
+        </h1>
+        <p className="mt-2 text-sm font-medium text-amber-900">
+          Admin unavailable until Supabase is configured.
+        </p>
+        <p className="mt-1 text-xs text-amber-800">
+          Set <code className="rounded bg-amber-100 px-1">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+          <code className="rounded bg-amber-100 px-1">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in
+          Vercel (or .env.local), then redeploy.
+        </p>
       </div>
     );
   }
